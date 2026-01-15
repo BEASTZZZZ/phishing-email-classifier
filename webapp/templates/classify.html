@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Classify Email - Phishing Email Classifier{% endblock %}
+
+{% block content %}
+<header>
+    <h1>AI-Powered Phishing Email Classifier</h1>
+    <p>Paste your email content below to check if it's legitimate or phishing</p>
+</header>
+
+<main>
+    <form action="{{ url_for('classify') }}" method="POST" class="email-form">
+        <div class="form-group">
+            <label for="email_text">Email Content:</label>
+            <textarea 
+                id="email_text" 
+                name="email_text" 
+                rows="15" 
+                placeholder="Paste your email content here..."
+                required
+            ></textarea>
+        </div>
+        
+        <button type="submit" class="btn-primary">Analyze Email</button>
+    </form>
+</main>
+{% endblock %}

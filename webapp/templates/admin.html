@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Phishing Email Classifier{% endblock %}
+
+{% block content %}
+<header>
+    <h1>Admin Dashboard</h1>
+    <p>System Overview and User Management</p>
+</header>
+
+<main>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Users</h3>
+            <p class="stat-number">{{ stats.total_users }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Predictions</h3>
+            <p class="stat-number">{{ stats.total_predictions }}</p>
+        </div>
+        <div class="stat-card phishing">
+            <h3>Phishing Detected</h3>
+            <p class="stat-number">{{ stats.phishing_detected }}</p>
+        </div>
+        <div class="stat-card legitimate">
+            <h3>Legitimate Emails</h3>
+            <p class="stat-number">{{ stats.legitimate }}</p>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>User Management</h2>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>2FA Status</th>
+                    <th>Registered</th>
+                    <th>Predictions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        <span class="badge {% if user.is_admin %}badge-admin{% else %}badge-user{% endif %}">
+                            {% if user.is_admin %}ADMIN{% else %}USER{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        {% if user.two_fa_enabled %}
+                        <span class="badge badge-success">Enabled</span>
+                        {% else %}
+                        <span class="badge badge-warning">Disabled</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ user.predictions|length }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-section">
+        <h2>Recent Activity</h2>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Email Preview</th>
+                    <th>Result</th>
+                    <th>Confidence</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in predictions[:20] %}
+                <tr>
+                    <td>{{ pred.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ pred.user.username }}</td>
+                    <td class="email-preview">{{ pred.email_text[:80] }}...</td>
+                    <td>
+                        <span class="badge {% if pred.prediction == 1 %}badge-phishing{% else %}badge-legitimate{% endif %}">
+                            {% if pred.prediction == 1 %}PHISHING{% else %}LEGITIMATE{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ pred.confidence }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+{% endblock %}

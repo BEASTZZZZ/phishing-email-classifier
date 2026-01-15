@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Phishing Email Classifier{% endblock %}
+
+{% block content %}
+<header>
+    <h1>User Dashboard</h1>
+    <p>Welcome, {{ current_user.username }}!</p>
+</header>
+
+<main>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Predictions</h3>
+            <p class="stat-number">{{ stats.total }}</p>
+        </div>
+        <div class="stat-card phishing">
+            <h3>Phishing Detected</h3>
+            <p class="stat-number">{{ stats.phishing }}</p>
+        </div>
+        <div class="stat-card legitimate">
+            <h3>Legitimate Emails</h3>
+            <p class="stat-number">{{ stats.legitimate }}</p>
+        </div>
+    </div>
+
+    <div class="history-section">
+        <h2>Prediction History</h2>
+
+        {% if predictions %}
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Email Preview</th>
+                    <th>Prediction</th>
+                    <th>Confidence</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in predictions %}
+                <tr>
+                    <td>{{ pred.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td class="email-preview">{{ pred.email_text[:100] }}...</td>
+                    <td>
+                        <span class="badge {% if pred.prediction == 1 %}badge-phishing{% else %}badge-legitimate{% endif %}">
+                            {% if pred.prediction == 1 %}PHISHING{% else %}LEGITIMATE{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ pred.confidence }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="no-data">No predictions yet. <a href="{{ url_for('classify') }}">Analyze your first email!</a></p>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

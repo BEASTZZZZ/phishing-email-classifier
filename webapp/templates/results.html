@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - Phishing Email Classifier{% endblock %}
+
+{% block content %}
+<header>
+    <h1>Email Analysis Results</h1>
+</header>
+
+<main>
+    {% if error %}
+        <div class="error-box">
+            <h2>Error</h2>
+            <p>{{ error }}</p>
+            <a href="{{ url_for('classify') }}" class="btn-secondary">Try Again</a>
+        </div>
+    {% else %}
+        <div class="result-box {% if result.prediction == 1 or result.prediction == 'Phishing' %}phishing{% else %}legitimate{% endif %}">
+            <h2>Prediction: 
+                {% if result.prediction == 1 or result.prediction == 'Phishing' %}
+                    PHISHING DETECTED
+                {% else %}
+                    LEGITIMATE EMAIL
+                {% endif %}
+            </h2>
+            <p class="confidence">Confidence: {{ result.confidence }}%</p>
+        </div>
+
+        <div class="email-preview">
+            <h3>Analyzed Email:</h3>
+            <div class="email-text">{{ result.email_text }}</div>
+        </div>
+
+        <div class="explanation">
+            <h3>Explanation:</h3>
+            <p>Top words that influenced this decision:</p>
+            <table class="features-table">
+                <thead>
+                    <tr>
+                        <th>Word</th>
+                        <th>Weight</th>
+                        <th>Impact on Classification</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for feature, weight in result.features %}
+                    <tr>
+                        <td><strong>{{ feature }}</strong></td>
+                        <td>{{ "%.4f"|format(weight) }}</td>
+                        <td class="{% if weight > 0 %}positive{% else %}negative{% endif %}">
+                            {% if weight > 0 %}
+                                Increases Phishing Score
+                            {% else %}
+                                Increases Legitimate Score
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="explanation-note">
+                {% if result.prediction == 1 %}
+                Words with positive weights pushed this email toward PHISHING classification.
+                {% else %}
+                Words with negative weights pushed this email toward LEGITIMATE classification.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="actions">
+            <a href="{{ url_for('classify') }}" class="btn-primary">Analyze Another Email</a>
+            <a href="{{ url_for('dashboard') }}" class="btn-secondary">View Dashboard</a>
+        </div>
+    {% endif %}
+</main>
+{% endblock %}
